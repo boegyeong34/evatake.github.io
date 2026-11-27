@@ -1,480 +1,1544 @@
 <!doctype html>
-<html lang="ko" class="is-home-page">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090909">
-  <title>타이틀 :: 부제목</title>
-  <link rel="stylesheet" href="./style.css">
-  <script>
-    (function () {
-      var root = document.documentElement;
-      try {
-        if (window.localStorage && window.localStorage.getItem("rpgSkinTheme") === "light") {
-          root.classList.add("theme-light");
-        }
-      } catch (storageError) {}
-    }());
-  </script>
+  <title>クルス村 :: 이바타케 사이트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --title-color: #ffffff;
-      --menu-color: #f2f2f2;
-      --menu-active-color: #ffffff;
-      --window-border-color: #ffffff;
-      --screen-overlay-opacity: 0.38;
+    @font-face {
+      font-family: 'DungGeunMo';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
     }
-    .game-bg--default { background-image: url("./bg-default.jpg"); }
-    .game-bg--new { background-image: url("./bg-newgame.jpg"); }
 
+    :root {
+      --bg-black: #000000;
+      --fg-white: #ffffff;
+      --mac-gray: #c0c0c0;
+      --mac-light: #e8e8e8;
+      --disabled: #444444;
+      --accent: #b33333; /* 미련 포인트 컬러 */
+      --font-serif: "Noto Serif JP", "Noto Serif KR", serif;
+      --font-pixel: "DungGeunMo", "Malgun Gothic", monospace;
+      --base-font-size: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-black);
+      color: var(--fg-white);
+      font-family: var(--font-pixel);
+      font-size: var(--base-font-size);
+      -webkit-font-smoothing: none;
+    }
+
+    /* 미세한 스캔라인 및 노이즈 오버레이 */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
+      background-size: 100% 3px, 100% 100%;
+      opacity: 0.55;
+    }
+
+    body.no-scanlines .crt-overlay {
+      display: none;
+    }
+
+    /* CRT 전환 이펙트 */
+    .crt-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crt-flash.is-active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .crt-beam {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      transform: scale(1, 1);
+      opacity: 0;
+    }
+
+    .crt-flash.turning-off .crt-beam {
+      animation: crtOff 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+
+    .crt-flash.turning-on .crt-beam {
+      animation: crtOn 0.45s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+
+    @keyframes crtOff {
+      0%   { opacity: 0.85; transform: scale(1, 1); }
+      45%  { opacity: 1; transform: scale(1, 0.008); }
+      85%  { opacity: 1; transform: scale(0.08, 0.004); }
+      100% { opacity: 0; transform: scale(0, 0); }
+    }
+
+    @keyframes crtOn {
+      0%   { opacity: 0; transform: scale(0, 0); }
+      20%  { opacity: 1; transform: scale(0.08, 0.004); }
+      60%  { opacity: 1; transform: scale(1, 0.008); }
+      100% { opacity: 0; transform: scale(1, 1); }
+    }
+
+    /* =========================================
+       [1] 타이틀 화면
+    ========================================= */
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(64px, 14vh, 140px) 20px clamp(40px, 8vh, 80px);
+      animation: fadeInTitle 1.2s ease;
+    }
+
+    #title-screen.is-hidden {
+      display: none;
+    }
+
+    @keyframes fadeInTitle {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .title-header {
+      text-align: center;
+    }
+
+    /* クルス村 잔상 글리치 효과 */
+    .glitch-logo {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2.8rem, 7.5vw, 5.4rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+    }
+
+    .glitch-logo::before,
+    .glitch-logo::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .glitch-logo::before {
+      color: #fff;
+      text-shadow: -2px 0 var(--accent);
+      animation: ghostGlitch1 5.5s infinite;
+    }
+
+    .glitch-logo::after {
+      color: #cfcfcf;
+      text-shadow: 2px 0 rgba(255, 255, 255, 0.7);
+      animation: ghostGlitch2 5.5s infinite;
+    }
+
+    @keyframes ghostGlitch1 {
+      0%, 88%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+      89% { opacity: 0.75; transform: translate(-5px, -1px); clip-path: inset(12% 0 58% 0); }
+      90% { opacity: 0.4; transform: translate(4px, 1px); clip-path: inset(60% 0 15% 0); }
+      91% { opacity: 0; transform: translate(0, 0); }
+      95% { opacity: 0.65; transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+      96% { opacity: 0; }
+    }
+
+    @keyframes ghostGlitch2 {
+      0%, 88%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+      89.5% { opacity: 0.6; transform: translate(6px, 1px); clip-path: inset(42% 0 25% 0); }
+      90.5% { opacity: 0.35; transform: translate(-4px, -1px); clip-path: inset(5% 0 75% 0); }
+      91.5% { opacity: 0; }
+      95.5% { opacity: 0.5; transform: translate(3px, 0); clip-path: inset(65% 0 10% 0); }
+      96.5% { opacity: 0; }
+    }
+
+    .title-subtitle {
+      margin: 18px 0 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+      letter-spacing: 0.35em;
+      color: #888;
+    }
+
+    .title-menu {
+      width: min(88vw, 340px);
+      border: 1px solid #fff;
+      background: #000;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .title-menu__btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      transition: background 80ms step-end, color 80ms step-end;
+    }
+
+    .title-menu__btn .cursor {
+      position: absolute;
+      left: 16px;
+      opacity: 0;
+      font-size: 0.85rem;
+    }
+
+    .title-menu__btn:not(:disabled):hover,
+    .title-menu__btn:not(:disabled):focus-visible {
+      background: #fff;
+      color: #000;
+      outline: none;
+    }
+
+    .title-menu__btn:not(:disabled):hover .cursor,
+    .title-menu__btn:not(:disabled):focus-visible .cursor {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    .title-menu__btn:disabled {
+      color: var(--disabled);
+      cursor: default;
+    }
+
+    .title-footer {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #666;
+      pointer-events: none;
+    }
+
+    .title-footer button {
+      pointer-events: auto;
+      background: #000;
+      color: #aaa;
+      border: 1px solid #555;
+      padding: 4px 8px;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .title-footer button:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    /* =========================================
+       [2] 메인 데스크톱 (클래식 맥 + 윈도우98)
+    ========================================= */
+    #desktop-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      /* 클래식 맥 도트 디더링 패턴 배경 */
+      background-color: #161616;
+      background-image:
+        radial-gradient(#2d2d2d 1px, transparent 0),
+        radial-gradient(#222222 1px, transparent 0);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+
+    #desktop-screen.is-active {
+      display: flex;
+    }
+
+    .desktop-area {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    /* 좌측 아이콘 열 */
+    .desktop-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 92px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .desktop-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 6px 4px;
+      color: #fff;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .desktop-icon__img {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .desktop-icon__label {
+      padding: 2px 4px;
+      background: rgba(0, 0, 0, 0.72);
+      word-break: keep-all;
+    }
+
+    .desktop-icon:hover .desktop-icon__label,
+    .desktop-icon.is-selected .desktop-icon__label {
+      background: #fff;
+      color: #000;
+    }
+
+    .desktop-icon.is-selected .desktop-icon__img {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .trash-icon {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 5;
+    }
+
+    /* 우측 미니 위젯 */
+    .desktop-widget {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 176px;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 3px 3px 0 #000;
+      z-index: 4;
+    }
+
+    .desktop-widget__bar {
+      height: 18px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #000 0, #000 1px,
+        #fff 1px, #fff 3px
+      );
+      border-bottom: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desktop-widget__bar span {
+      background: #fff;
+      padding: 0 6px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .desktop-widget__body {
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .widget-clock {
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .widget-status {
+      font-size: 11px;
+      color: #444;
+      border-top: 1px dashed #999;
+      padding-top: 6px;
+    }
+
+    /* 하단 작업표시줄 */
+    .taskbar {
+      height: 36px;
+      background: var(--mac-gray);
+      border-top: 2px solid #fff;
+      box-shadow: inset 0 1px 0 #dfdfdf;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 6px;
+      z-index: 900;
+      color: #000;
+    }
+
+    .start-btn {
+      height: 26px;
+      padding: 0 12px;
+      background: var(--mac-gray);
+      border: 2px solid;
+      border-color: #fff #000 #000 #fff;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .start-btn:active,
+    .start-btn.is-open {
+      border-color: #000 #fff #fff #000;
+      background: #a8a8a8;
+    }
+
+    .taskbar-tabs {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .taskbar-tab {
+      height: 26px;
+      max-width: 150px;
+      padding: 0 10px;
+      background: var(--mac-gray);
+      border: 2px solid;
+      border-color: #fff #444 #444 #fff;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: #000;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .taskbar-tab.is-active {
+      background: #fff;
+      border-color: #000 #fff #fff #000;
+      font-weight: bold;
+    }
+
+    .taskbar-clock {
+      height: 26px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      border: 1px solid;
+      border-color: #666 #fff #fff #666;
+      font-size: 12px;
+      background: #d4d4d4;
+    }
+
+    /* 시작 메뉴 */
+    .start-menu {
+      position: fixed;
+      left: 6px;
+      bottom: 40px;
+      width: 190px;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 3px 3px 0 #000;
+      z-index: 950;
+      display: none;
+      flex-direction: column;
+    }
+
+    .start-menu.is-open {
+      display: flex;
+    }
+
+    .start-menu__header {
+      background: #000;
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+    }
+
+    .start-menu__item {
+      border: 0;
+      background: #fff;
+      color: #000;
+      text-align: left;
+      padding: 9px 12px;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .start-menu__item:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .start-menu__item--danger:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* =========================================
+       [3] 클래식 맥 스타일 창 (Window)
+    ========================================= */
+    .os-window {
+      position: absolute;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 3px 3px 0 #000;
+      display: flex;
+      flex-direction: column;
+      min-width: 280px;
+      min-height: 180px;
+      max-width: 92vw;
+      max-height: calc(100vh - 60px);
+    }
+
+    .os-window.is-minimized {
+      display: none;
+    }
+
+    .os-window__titlebar {
+      height: 26px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #000 0, #000 1px,
+        #fff 1px, #fff 3px
+      );
+      border-bottom: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+
+    .os-window__titlebar:active {
+      cursor: grabbing;
+    }
+
+    .os-window__controls {
+      display: flex;
+      gap: 4px;
+      background: #fff;
+      padding: 0 3px;
+    }
+
+    .win-btn {
+      width: 14px;
+      height: 14px;
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      font-size: 10px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .win-btn:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .win-btn--close:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .os-window__title {
+      background: #fff;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .os-window__body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      background: #fff;
+      user-select: text;
+    }
+
+    /* 폴더 내부 아이콘 */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 6px;
+    }
+
+    .folder-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: #000;
+    }
+
+    .folder-item:hover {
+      border: 1px dotted #000;
+      background: #f0f0f0;
+    }
+
+    .folder-item__icon {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: #fff;
+    }
+
+    /* 템플릿 1: 갤러리 창 (디더링 -> hover 컬러 복원) */
+    .gallery-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #000;
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      padding: 4px 10px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.is-active {
+      background: #000;
+      color: #fff;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-card {
+      border: 1px solid #000;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 100ms ease;
+    }
+
+    .gallery-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    .dither-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%) contrast(145%);
+      transition: filter 240ms ease;
+      background: #ddd;
+    }
+
+    body.no-dither .dither-img,
+    .gallery-card:hover .dither-img,
+    .profile-img:hover,
+    .board-thumb:hover {
+      filter: none;
+    }
+
+    .gallery-card__info {
+      padding: 6px 8px;
+      border-top: 1px solid #000;
+      font-size: 12px;
+    }
+
+    .gallery-card__info strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gallery-card__info span {
+      color: #666;
+      font-size: 11px;
+    }
+
+    /* 템플릿 2: 게시판 창 */
+    .board-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .board-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 6px;
+      border-bottom: 1px solid #ccc;
+      cursor: pointer;
+    }
+
+    .board-row:hover {
+      background: #f4f4f4;
+    }
+
+    .board-row__text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .board-row__title {
+      font-size: 14px;
+      font-weight: bold;
+      margin: 0 0 4px;
+      color: #000;
+    }
+
+    .board-row__summary {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: #444;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .board-row__meta {
+      font-size: 11px;
+      color: #777;
+    }
+
+    .board-thumb {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border: 1px solid #000;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(140%);
+      transition: filter 200ms ease;
+    }
+
+    /* 템플릿 3: 프로필 창 (.txt 느낌) */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+    }
+
+    .profile-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border: 1px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      filter: grayscale(100%) contrast(135%);
+      transition: filter 240ms ease;
+      background: #eee;
+    }
+
+    .profile-txt {
+      border: 1px solid #000;
+      padding: 12px;
+      background: #fafafa;
+      font-size: 13px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    /* 설정 창 */
+    .config-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dotted #999;
+    }
+
+    .config-btn {
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      padding: 4px 12px;
+      font-family: var(--font-pixel);
+      cursor: pointer;
+    }
+
+    .config-btn.is-on {
+      background: #000;
+      color: #fff;
+    }
+
+    /* 페이지네이션 & 상세 뷰어 */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .page-btn {
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      padding: 2px 8px;
+      font-family: var(--font-pixel);
+      cursor: pointer;
+    }
+
+    .page-btn.is-active {
+      background: #000;
+      color: #fff;
+    }
+
+    .viewer-img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border: 1px solid #000;
+      background: #111;
+    }
+
+    /* 모바일 대응 */
     @media (max-width: 767px) {
-      .game-bg--default { background-image: url("./bg-default-mobile.jpg"); }
-      .game-bg--new { background-image: url("./bg-newgame-mobile.jpg"); }
+      .desktop-icons {
+        display: grid;
+        grid-template-columns: repeat(2, 92px);
+        width: auto;
+        gap: 12px;
+      }
+      .desktop-widget {
+        display: none;
+      }
+      .os-window {
+        left: 4vw !important;
+        top: 16px !important;
+        width: 92vw !important;
+        height: calc(100vh - 68px) !important;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
-
 <body>
-  <div
-    id="skin-settings"
-    hidden
-    data-sound-enabled="true"
-    data-sound-volume="0.45"
-  ></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="crt-flash" id="crt-flash" aria-hidden="true">
+    <div class="crt-beam"></div>
+  </div>
 
-  <section id="game-home" class="game-home" aria-label="게임 타이틀 화면">
-    <div class="game-bg game-bg--default" aria-hidden="true"></div>
-    <div class="game-bg game-bg--new" aria-hidden="true"></div>
-    <div class="game-dim" aria-hidden="true"></div>
-    <div class="game-fade" aria-hidden="true"></div>
-
-    <!-- 타이틀과 부제목 수정 영역 -->
-    <header class="game-title">
-      <h1>クルス村</h1>
-      <p>이바타케 사이트</p>
+  <!-- [1] 타이틀 화면 -->
+  <section id="title-screen" aria-label="타이틀 화면">
+    <header class="title-header">
+      <h1 class="glitch-logo" data-text="クルス村">クルス村</h1>
+      <p class="title-subtitle">이바타케 사이트</p>
     </header>
 
-    <!-- 메인 메뉴 -->
-    <nav class="game-menu" aria-label="메인 메뉴">
-      <button type="button" class="game-menu__item" id="new-game-button">
-        <span class="game-menu__cursor" aria-hidden="true">▶</span>
-        <span>NEW GAME</span>
+    <nav class="title-menu" aria-label="메인 메뉴">
+      <button type="button" class="title-menu__btn" id="btn-newgame">
+        <span class="cursor">▶</span>NEW GAME
       </button>
-
-      <button type="button" class="game-menu__item is-disabled" disabled aria-disabled="true">
-        <span class="game-menu__cursor" aria-hidden="true">▶</span>
-        <span>CONTINUE</span>
+      <button type="button" class="title-menu__btn" id="btn-continue" disabled>
+        <span class="cursor">▶</span>CONTINUE
       </button>
-
-      <button type="button" class="game-menu__item" data-open-modal="gallery-modal">
-        <span class="game-menu__cursor" aria-hidden="true">▶</span>
-        <span>GALLERY</span>
+      <button type="button" class="title-menu__btn" id="btn-gallery">
+        <span class="cursor">▶</span>GALLERY
       </button>
-
-      <button type="button" class="game-menu__item" data-open-modal="config-modal">
-        <span class="game-menu__cursor" aria-hidden="true">▶</span>
-        <span>CONFIG</span>
+      <button type="button" class="title-menu__btn" id="btn-config">
+        <span class="cursor">▶</span>CONFIG
       </button>
-
-      <button type="button" class="game-menu__item is-disabled" id="exit-game-button" aria-disabled="true">
-        <span class="game-menu__cursor" aria-hidden="true">▶</span>
-        <span>EXIT GAME</span>
+      <button type="button" class="title-menu__btn" id="btn-exit">
+        <span class="cursor">▶</span>EXIT GAME
       </button>
     </nav>
 
-    <!-- 우측 하단 테마 및 사운드 버튼 -->
-    <div class="game-utility" aria-label="화면 설정">
-      <button type="button" class="utility-button theme-toggle" id="theme-toggle" aria-pressed="false">
-        THEME : DARK
-      </button>
-
-      <button type="button" class="utility-button sound-toggle" id="sound-toggle" aria-pressed="true">
-        SOUND : ON
-      </button>
+    <div class="title-footer">
+      <span>KURUSU VILLAGE OS v1.0</span>
+      <button type="button" id="title-sound-toggle">SOUND : ON</button>
     </div>
-
-    <!-- GALLERY 팝업 창 -->
-    <div class="game-modal" id="gallery-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
-      <div class="game-window">
-        <div class="game-window__titlebar">
-          <h2 id="gallery-title">GALLERY</h2>
-          <button type="button" class="game-window__close" data-close-modal aria-label="닫기">×</button>
-        </div>
-
-        <div class="game-window__content game-window__content--gallery">
-          <div class="gallery-grid" id="gallery-grid">
-            <!-- 갤러리 카드 예시 (필요한 만큼 <a class="gallery-card">...</a> 블록을 복사해서 추가하세요) -->
-            <a class="gallery-card" href="#" target="_blank" rel="noopener">
-              <div class="gallery-card__thumbnail">
-                <img src="./bg-default.jpg" alt="예시 이미지 1">
-              </div>
-              <div class="gallery-card__body">
-                <strong>예시 항목 1</strong>
-                <span>2026.11.28</span>
-              </div>
-            </a>
-
-            <a class="gallery-card" href="#" target="_blank" rel="noopener">
-              <div class="gallery-card__thumbnail">
-                <img src="./bg-newgame.jpg" alt="예시 이미지 2">
-              </div>
-              <div class="gallery-card__body">
-                <strong>예시 항목 2</strong>
-                <span>2026.11.28</span>
-              </div>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CONFIG 팝업 창 -->
-    <div class="game-modal" id="config-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="config-title">
-      <div class="game-window">
-        <div class="game-window__titlebar">
-          <h2 id="config-title">CONFIG</h2>
-          <button type="button" class="game-window__close" data-close-modal aria-label="닫기">×</button>
-        </div>
-
-        <div class="game-window__content game-window__content--config" id="config-content">
-          <article class="config-notice">
-            <h3>공지사항 / 소개</h3>
-            <div class="config-notice__body">
-              <p>여기에 사이트 소개나 공지사항을 자유롭게 작성해 주세요.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <!-- 효과음 연결 -->
-    <audio id="sound-hover" preload="auto" src="./sound-hover.wav"></audio>
-    <audio id="sound-confirm" preload="auto" src="./sound-confirm.wav"></audio>
-    <audio id="sound-close" preload="auto" src="./sound-close.wav"></audio>
   </section>
 
-  <div class="skin-credit" aria-label="스킨 제작자">Made by 큐</div>
+  <!-- [2] 메인 데스크톱 -->
+  <main id="desktop-screen" aria-label="데스크톱 화면">
+    <div class="desktop-area" id="desktop-area">
+      <!-- 좌측 아이콘 -->
+      <div class="desktop-icons">
+        <button type="button" class="desktop-icon" data-open="profile">
+          <span class="desktop-icon__img">📄</span>
+          <span class="desktop-icon__label">캐릭터 소개</span>
+        </button>
+        <button type="button" class="desktop-icon" data-open="backup">
+          <span class="desktop-icon__img">📁</span>
+          <span class="desktop-icon__label">백업</span>
+        </button>
+        <button type="button" class="desktop-icon" data-open="folder-pic">
+          <span class="desktop-icon__img">🗂</span>
+          <span class="desktop-icon__label">PIC</span>
+        </button>
+        <button type="button" class="desktop-icon" data-open="folder-etc">
+          <span class="desktop-icon__img">📦</span>
+          <span class="desktop-icon__label">ETC</span>
+        </button>
+      </div>
+
+      <!-- 하단 휴지통 -->
+      <button type="button" class="desktop-icon trash-icon" data-open="trash">
+        <span class="desktop-icon__img">🗑</span>
+        <span class="desktop-icon__label">휴지통</span>
+      </button>
+
+      <!-- 우측 미니 위젯 -->
+      <aside class="desktop-widget" aria-label="상태 위젯">
+        <div class="desktop-widget__bar"><span>SYSTEM</span></div>
+        <div class="desktop-widget__body">
+          <div class="widget-clock" id="widget-clock">00:00</div>
+          <div class="widget-status">クルス村 // MEMORY OK</div>
+        </div>
+      </aside>
+
+      <!-- 창들이 렌더링되는 영역 -->
+      <div id="window-layer"></div>
+    </div>
+
+    <!-- 시작 메뉴 -->
+    <div class="start-menu" id="start-menu">
+      <div class="start-menu__header">クルス村 OS</div>
+      <button type="button" class="start-menu__item" data-open="profile">📄 캐릭터 소개</button>
+      <button type="button" class="start-menu__item" data-open="backup">📁 백업</button>
+      <button type="button" class="start-menu__item" data-open="gallery">🖼 PIC 갤러리</button>
+      <button type="button" class="start-menu__item" data-open="config">⚙ CONFIG (설정)</button>
+      <button type="button" class="start-menu__item start-menu__item--danger" id="btn-return-title">⏻ 타이틀로 돌아가기</button>
+    </div>
+
+    <!-- 작업표시줄 -->
+    <footer class="taskbar">
+      <button type="button" class="start-btn" id="start-btn">❖ 시작</button>
+      <div class="taskbar-tabs" id="taskbar-tabs"></div>
+      <div class="taskbar-clock" id="taskbar-clock">00:00</div>
+    </footer>
+  </main>
+
+  <!-- 효과음 (기존 업로드 파일 연결 + 실패 시 내장 비프음 자동 대체) -->
+  <audio id="sound-hover" preload="auto" src="./sound-hover.wav"></audio>
+  <audio id="sound-confirm" preload="auto" src="./sound-confirm.wav"></audio>
+  <audio id="sound-close" preload="auto" src="./sound-close.wav"></audio>
 
 <script>
 (function () {
   "use strict";
 
-  function onReady(callback) {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", callback);
-    } else {
-      callback();
+  /* =========================================================
+     ★ 콘텐츠 수정 영역 (여기만 고치면 사이트 내용이 바뀝니다)
+  ========================================================= */
+  var SITE_DATA = {
+    profiles: [
+      {
+        name: "캐릭터 A.txt",
+        image: "./bg-default.jpg",
+        text: "이름 : 캐릭터 A\n나이 : ??세\n소속 : 쿠루스 마을\n\n[메모]\n여기에 캐릭터 소개를 자유롭게 작성해 주세요.\n줄바꿈이 그대로 반영됩니다."
+      },
+      {
+        name: "캐릭터 B.txt",
+        image: "./bg-newgame.jpg",
+        text: "이름 : 캐릭터 B\n나이 : ??세\n\n[메모]\n두 번째 캐릭터의 소개를 적어주세요."
+      }
+    ],
+    gallery: [
+      { id: 1, category: "그림", title: "잔영 #01", date: "2026.11.28", image: "./bg-default.jpg", desc: "이미지 설명을 적는 곳입니다." },
+      { id: 2, category: "커미션", title: "커미션 기록", date: "2026.11.20", image: "./bg-newgame.jpg", desc: "커미션 작업물입니다." },
+      { id: 3, category: "합작", title: "합작 참여작", date: "2026.11.10", image: "./bg-default-mobile.jpg", desc: "합작 설명입니다." }
+    ],
+    backup: [
+      {
+        id: 1,
+        title: "첫 번째 백업 로그",
+        summary: "오래된 기억의 파편을 기록한 로그입니다. 클릭하면 전문을 볼 수 있습니다.",
+        date: "2026.11.28",
+        thumb: "./bg-default.jpg",
+        content: "여기에 백업 본문 내용을 작성해 주세요.\n\n엔터로 문단을 나눌 수 있습니다."
+      },
+      {
+        id: 2,
+        title: "쿠루스 마을 기록 #02",
+        summary: "두 번째 백업 게시글 요약입니다.",
+        date: "2026.11.24",
+        thumb: "./bg-newgame.jpg",
+        content: "두 번째 백업 글의 본문입니다."
+      }
+    ],
+    etc: {
+      "자료": [
+        { id: 1, title: "참고 자료 모음", summary: "세계관 및 설정 참고 링크입니다.", date: "2026.11.28", thumb: "./bg-default.jpg", content: "자료 본문 또는 링크를 작성하세요." }
+      ],
+      "픽크루": [
+        { id: 1, title: "픽크루 기록", summary: "픽크루로 만든 이미지 모음입니다.", date: "2026.11.25", thumb: "./bg-newgame.jpg", content: "픽크루 출처와 이미지를 정리하는 공간입니다." }
+      ],
+      "페어틀": [
+        { id: 1, title: "페어틀 정리", summary: "이바타케 페어틀 기록입니다.", date: "2026.11.22", thumb: "./bg-default-mobile.jpg", content: "페어틀 내용을 작성하세요." }
+      ]
+    }
+  };
+
+  /* =========================================================
+     상태 및 사운드 시스템
+  ========================================================= */
+  var state = {
+    soundOn: localStorage.getItem("kv_sound") !== "off",
+    scanlines: localStorage.getItem("kv_scanlines") !== "off",
+    dither: localStorage.getItem("kv_dither") !== "off",
+    fontSize: Number(localStorage.getItem("kv_fontsize") || 14),
+    zIndex: 20,
+    windows: {},
+    activeWinId: null
+  };
+
+  var audioEls = {
+    hover: document.getElementById("sound-hover"),
+    confirm: document.getElementById("sound-confirm"),
+    close: document.getElementById("sound-close")
+  };
+  var audioCtx = null;
+
+  function playBeep(type) {
+    if (!state.soundOn) return;
+    var el = audioEls[type];
+    if (el && el.getAttribute("src")) {
+      try {
+        el.currentTime = 0;
+        el.volume = 0.4;
+        var p = el.play();
+        if (p && p.catch) p.catch(function () { synthBeep(type); });
+        return;
+      } catch (e) {}
+    }
+    synthBeep(type);
+  }
+
+  function synthBeep(type) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type === "close" ? "triangle" : "square";
+      osc.frequency.value = type === "hover" ? 880 : type === "confirm" ? 620 : 320;
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.06);
+    } catch (e) {}
+  }
+
+  function applySettings() {
+    document.body.classList.toggle("no-scanlines", !state.scanlines);
+    document.body.classList.toggle("no-dither", !state.dither);
+    document.documentElement.style.setProperty("--base-font-size", state.fontSize + "px");
+    var tBtn = document.getElementById("title-sound-toggle");
+    if (tBtn) tBtn.textContent = "SOUND : " + (state.soundOn ? "ON" : "OFF");
+  }
+
+  /* =========================================================
+     CRT 전환 & 화면 이동
+  ========================================================= */
+  var titleScreen = document.getElementById("title-screen");
+  var desktopScreen = document.getElementById("desktop-screen");
+  var crtFlash = document.getElementById("crt-flash");
+  var btnContinue = document.getElementById("btn-continue");
+
+  if (localStorage.getItem("kv_last_windows")) {
+    btnContinue.disabled = false;
+  }
+
+  function transitionWithCRT(onMiddle) {
+    crtFlash.className = "crt-flash is-active turning-off";
+    setTimeout(function () {
+      onMiddle();
+      crtFlash.className = "crt-flash is-active turning-on";
+      setTimeout(function () {
+        crtFlash.className = "crt-flash";
+      }, 460);
+    }, 520);
+  }
+
+  function enterDesktop(openIds) {
+    playBeep("confirm");
+    transitionWithCRT(function () {
+      titleScreen.classList.add("is-hidden");
+      desktopScreen.classList.add("is-active");
+      if (openIds && openIds.length) {
+        openIds.forEach(function (id) { openWindowByType(id); });
+      }
+    });
+  }
+
+  function returnToTitle() {
+    playBeep("close");
+    saveOpenWindows();
+    document.getElementById("start-menu").classList.remove("is-open");
+    transitionWithCRT(function () {
+      desktopScreen.classList.remove("is-active");
+      titleScreen.classList.remove("is-hidden");
+      btnContinue.disabled = false;
+    });
+  }
+
+  function saveOpenWindows() {
+    var keys = Object.keys(state.windows).filter(function (k) {
+      return !k.startsWith("viewer-") && !k.startsWith("post-");
+    });
+    localStorage.setItem("kv_last_windows", JSON.stringify(keys));
+  }
+
+  /* =========================================================
+     창(Window) 관리 시스템
+  ========================================================= */
+  var windowLayer = document.getElementById("window-layer");
+  var taskbarTabs = document.getElementById("taskbar-tabs");
+
+  function focusWindow(id) {
+    var win = state.windows[id];
+    if (!win) return;
+    state.zIndex += 1;
+    win.el.style.zIndex = state.zIndex;
+    win.el.classList.remove("is-minimized");
+    state.activeWinId = id;
+    renderTaskbar();
+  }
+
+  function closeWindow(id) {
+    var win = state.windows[id];
+    if (!win) return;
+    playBeep("close");
+    win.el.remove();
+    delete state.windows[id];
+    saveOpenWindows();
+    renderTaskbar();
+  }
+
+  function minimizeWindow(id) {
+    var win = state.windows[id];
+    if (!win) return;
+    playBeep("close");
+    win.el.classList.add("is-minimized");
+    if (state.activeWinId === id) state.activeWinId = null;
+    renderTaskbar();
+  }
+
+  function renderTaskbar() {
+    taskbarTabs.innerHTML = "";
+    Object.keys(state.windows).forEach(function (id) {
+      var win = state.windows[id];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "taskbar-tab" + (state.activeWinId === id && !win.el.classList.contains("is-minimized") ? " is-active" : "");
+      btn.textContent = win.title;
+      btn.onclick = function () {
+        playBeep("confirm");
+        if (state.activeWinId === id && !win.el.classList.contains("is-minimized")) {
+          minimizeWindow(id);
+        } else {
+          focusWindow(id);
+        }
+      };
+      taskbarTabs.appendChild(btn);
+    });
+  }
+
+  function createWindow(opts) {
+    if (state.windows[opts.id]) {
+      focusWindow(opts.id);
+      return state.windows[opts.id].bodyEl;
+    }
+
+    var el = document.createElement("div");
+    el.className = "os-window";
+    var offset = (Object.keys(state.windows).length % 6) * 26;
+    el.style.width = (opts.width || 560) + "px";
+    el.style.height = (opts.height || 420) + "px";
+    el.style.left = Math.max(20, (opts.left || 140) + offset) + "px";
+    el.style.top = Math.max(20, (opts.top || 44) + offset) + "px";
+
+    el.innerHTML =
+      '<div class="os-window__titlebar">' +
+        '<div class="os-window__controls">' +
+          '<button type="button" class="win-btn win-btn--close" title="닫기">×</button>' +
+          '<button type="button" class="win-btn win-btn--min" title="최소화">_</button>' +
+        '</div>' +
+        '<div class="os-window__title"></div>' +
+        '<div style="width:32px"></div>' +
+      '</div>' +
+      '<div class="os-window__body"></div>';
+
+    el.querySelector(".os-window__title").textContent = opts.title;
+    var bodyEl = el.querySelector(".os-window__body");
+
+    el.addEventListener("mousedown", function () { focusWindow(opts.id); });
+    el.querySelector(".win-btn--close").onclick = function (e) { e.stopPropagation(); closeWindow(opts.id); };
+    el.querySelector(".win-btn--min").onclick = function (e) { e.stopPropagation(); minimizeWindow(opts.id); };
+
+    // 드래그 이동
+    var titlebar = el.querySelector(".os-window__titlebar");
+    titlebar.addEventListener("mousedown", function (e) {
+      if (e.target.closest("button")) return;
+      focusWindow(opts.id);
+      var startX = e.clientX - el.offsetLeft;
+      var startY = e.clientY - el.offsetTop;
+      function onMove(ev) {
+        el.style.left = (ev.clientX - startX) + "px";
+        el.style.top = Math.max(0, ev.clientY - startY) + "px";
+      }
+      function onUp() {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+      }
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+
+    windowLayer.appendChild(el);
+    state.windows[opts.id] = { el: el, bodyEl: bodyEl, title: opts.title };
+    focusWindow(opts.id);
+    saveOpenWindows();
+    return bodyEl;
+  }
+
+  /* =========================================================
+     창 콘텐츠 렌더러 (프로필 / 갤러리 / 게시판 / 폴더 / 설정)
+  ========================================================= */
+  function openWindowByType(type, subParam) {
+    playBeep("confirm");
+    if (type === "profile") {
+      var body = createWindow({ id: "profile", title: "캐릭터 소개.txt", width: 580, height: 420 });
+      renderProfileWindow(body, 0);
+    } else if (type === "backup") {
+      var body = createWindow({ id: "backup", title: "백업 게시판", width: 560, height: 440 });
+      renderBoardWindow(body, SITE_DATA.backup);
+    } else if (type === "folder-pic") {
+      var body = createWindow({ id: "folder-pic", title: "PIC", width: 340, height: 210 });
+      body.innerHTML =
+        '<div class="folder-grid">' +
+          '<button class="folder-item" data-cat="그림"><span class="folder-item__icon">🎨</span><span>그림</span></button>' +
+          '<button class="folder-item" data-cat="커미션"><span class="folder-item__icon">✉</span><span>커미션</span></button>' +
+          '<button class="folder-item" data-cat="합작"><span class="folder-item__icon">🤝</span><span>합작</span></button>' +
+        '</div>';
+      body.querySelectorAll(".folder-item").forEach(function (btn) {
+        btn.onclick = function () { openWindowByType("gallery", btn.getAttribute("data-cat")); };
+      });
+    } else if (type === "folder-etc") {
+      var body = createWindow({ id: "folder-etc", title: "ETC", width: 340, height: 210 });
+      body.innerHTML =
+        '<div class="folder-grid">' +
+          '<button class="folder-item" data-cat="자료"><span class="folder-item__icon">📑</span><span>자료</span></button>' +
+          '<button class="folder-item" data-cat="픽크루"><span class="folder-item__icon">🧩</span><span>픽크루</span></button>' +
+          '<button class="folder-item" data-cat="페어틀"><span class="folder-item__icon">🔗</span><span>페어틀</span></button>' +
+        '</div>';
+      body.querySelectorAll(".folder-item").forEach(function (btn) {
+        btn.onclick = function () {
+          var cat = btn.getAttribute("data-cat");
+          var b = createWindow({ id: "etc-" + cat, title: "ETC / " + cat, width: 540, height: 400 });
+          renderBoardWindow(b, SITE_DATA.etc[cat] || []);
+        };
+      });
+    } else if (type === "gallery") {
+      var body = createWindow({ id: "gallery", title: "PIC GALLERY", width: 640, height: 460 });
+      renderGalleryWindow(body, subParam || "ALL");
+    } else if (type === "config") {
+      var body = createWindow({ id: "config", title: "CONFIG", width: 380, height: 300 });
+      renderConfigWindow(body);
+    } else if (type === "trash") {
+      var body = createWindow({ id: "trash", title: "휴지통", width: 340, height: 220 });
+      body.innerHTML = '<p style="color:#555; text-align:center; margin-top:40px;">삭제된 기억이 없습니다.<br><br><span style="color:var(--accent); font-size:11px;">[ ERROR: 0x0000 잔영 감지됨 ]</span></p>';
     }
   }
 
-  onReady(function () {
-    var home = document.getElementById("game-home");
-    if (!home) return;
+  function renderProfileWindow(body, idx) {
+    var p = SITE_DATA.profiles[idx] || SITE_DATA.profiles[0];
+    var tabs = SITE_DATA.profiles.map(function (item, i) {
+      return '<button type="button" class="tab-btn ' + (i === idx ? 'is-active' : '') + '" data-idx="' + i + '">' + item.name + '</button>';
+    }).join("");
 
-    var settings = document.getElementById("skin-settings");
-    var soundEnabledBySkin = true;
-    var soundVolume = 0.45;
-
-    if (settings) {
-      soundEnabledBySkin = settings.getAttribute("data-sound-enabled") !== "false";
-      soundVolume = Number(settings.getAttribute("data-sound-volume") || 0.45);
-    }
-
-    if (!isFinite(soundVolume)) soundVolume = 0.45;
-    soundVolume = Math.max(0, Math.min(1, soundVolume));
-
-    var sounds = {
-      hover: document.getElementById("sound-hover"),
-      confirm: document.getElementById("sound-confirm"),
-      close: document.getElementById("sound-close")
-    };
-
-    var audioContext = null;
-    var soundOn = soundEnabledBySkin;
-    var lightTheme = document.documentElement.classList.contains("theme-light");
-    var activeModal = null;
-    var lastFocusedElement = null;
-
-    var soundToggle = document.getElementById("sound-toggle");
-    var themeToggle = document.getElementById("theme-toggle");
-    var newGameButton = document.getElementById("new-game-button");
-    var exitGameButton = document.getElementById("exit-game-button");
-    var menuItems = document.querySelectorAll(".game-menu__item");
-
-    try {
-      if (window.localStorage && window.localStorage.getItem("rpgSkinSound") === "off") {
-        soundOn = false;
-      }
-    } catch (storageError) {}
-
-    Object.keys(sounds).forEach(function (key) {
-      if (!sounds[key]) return;
-      sounds[key].volume = soundVolume;
-      try { sounds[key].load(); } catch (loadError) {}
-    });
-
-    function getAudioContext() {
-      if (audioContext) return audioContext;
-      var Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return null;
-      try {
-        audioContext = new Context();
-      } catch (error) {
-        audioContext = null;
-      }
-      return audioContext;
-    }
-
-    function unlockAudio() {
-      var context = getAudioContext();
-      if (context && context.state === "suspended") {
-        context.resume().catch(function () {});
-      }
-    }
-
-    function synthSound(name) {
-      if (!soundOn) return;
-      var context = getAudioContext();
-      if (!context) return;
-
-      if (context.state === "suspended") {
-        context.resume().then(function () { synthSound(name); }).catch(function () {});
-        return;
-      }
-
-      var frequencies = {
-        hover: [720, 980],
-        confirm: [440, 660, 880],
-        close: [520, 340]
+    body.innerHTML =
+      '<div class="gallery-tabs">' + tabs + '</div>' +
+      '<div class="profile-layout">' +
+        '<img class="profile-img" src="' + p.image + '" alt="' + p.name + '">' +
+        '<div class="profile-txt"></div>' +
+      '</div>';
+    body.querySelector(".profile-txt").textContent = p.text;
+    body.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        playBeep("confirm");
+        renderProfileWindow(body, Number(btn.getAttribute("data-idx")));
       };
-      var duration = name === "hover" ? 0.055 : 0.11;
-      var list = frequencies[name] || [550];
-      var now = context.currentTime;
-
-      list.forEach(function (frequency, index) {
-        var oscillator = context.createOscillator();
-        var gain = context.createGain();
-
-        oscillator.type = name === "close" ? "triangle" : "sine";
-        oscillator.frequency.setValueAtTime(frequency, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(
-          Math.max(0.006, soundVolume * (name === "hover" ? 0.045 : 0.07) / list.length),
-          now + 0.008
-        );
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(now + index * 0.006);
-        oscillator.stop(now + duration + index * 0.006);
-      });
-    }
-
-    function playSound(name) {
-      if (!soundOn) return;
-      unlockAudio();
-
-      var audio = sounds[name];
-      var usedCustom = false;
-
-      if (audio && audio.getAttribute("src")) {
-        try {
-          audio.pause();
-          audio.currentTime = 0;
-          var result = audio.play();
-          usedCustom = true;
-
-          if (result && typeof result.catch === "function") {
-            result.catch(function () { synthSound(name); });
-          }
-        } catch (error) {
-          usedCustom = false;
-        }
-      }
-
-      if (!usedCustom) synthSound(name);
-    }
-
-    document.addEventListener("pointerdown", unlockAudio, { once: true });
-
-    function saveThemePreference() {
-      try {
-        if (window.localStorage) {
-          window.localStorage.setItem("rpgSkinTheme", lightTheme ? "light" : "dark");
-        }
-      } catch (storageError) {}
-    }
-
-    function updateThemeButton() {
-      if (!themeToggle) return;
-      themeToggle.textContent = "THEME : " + (lightTheme ? "LIGHT" : "DARK");
-      themeToggle.setAttribute("aria-pressed", lightTheme ? "true" : "false");
-    }
-
-    function applyTheme() {
-      document.documentElement.classList.toggle("theme-light", lightTheme);
-      updateThemeButton();
-
-      var themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) {
-        themeMeta.setAttribute("content", lightTheme ? "#f3f0eb" : "#090909");
-      }
-    }
-
-    function saveSoundPreference() {
-      try {
-        if (window.localStorage) {
-          window.localStorage.setItem("rpgSkinSound", soundOn ? "on" : "off");
-        }
-      } catch (storageError) {}
-    }
-
-    function updateSoundButton() {
-      if (!soundToggle) return;
-      soundToggle.textContent = "SOUND : " + (soundOn ? "ON" : "OFF");
-      soundToggle.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    }
-
-    function setDisabled(button, disabled) {
-      if (!button) return;
-      button.classList.toggle("is-disabled", disabled);
-      button.setAttribute("aria-disabled", disabled ? "true" : "false");
-    }
-
-    function fadeThen(callback) {
-      home.classList.add("is-fading");
-      window.setTimeout(function () {
-        callback();
-        window.setTimeout(function () {
-          home.classList.remove("is-fading");
-        }, 100);
-      }, 300);
-    }
-
-    function setNewGameState(active) {
-      home.classList.toggle("is-new-game", active);
-      setDisabled(newGameButton, active);
-      setDisabled(exitGameButton, !active);
-    }
-
-    function openModal(modal) {
-      if (!modal) return;
-      playSound("confirm");
-      lastFocusedElement = document.activeElement;
-      activeModal = modal;
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-
-      var closeButton = modal.querySelector("[data-close-modal]");
-      if (closeButton) closeButton.focus();
-    }
-
-    function closeModal(modal, withSound) {
-      if (!modal) modal = activeModal;
-      if (!modal) return;
-      if (withSound !== false) playSound("close");
-
-      modal.classList.remove("is-open");
-      modal.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-      activeModal = null;
-
-      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-        lastFocusedElement.focus();
-      }
-    }
-
-    for (var i = 0; i < menuItems.length; i += 1) {
-      (function (button) {
-        button.addEventListener("mouseenter", function () {
-          if (!button.classList.contains("is-disabled")) playSound("hover");
-        });
-      })(menuItems[i]);
-    }
-
-    var modalOpeners = document.querySelectorAll("[data-open-modal]");
-    for (var j = 0; j < modalOpeners.length; j += 1) {
-      (function (button) {
-        button.addEventListener("click", function () {
-          if (button.classList.contains("is-disabled")) return;
-          openModal(document.getElementById(button.getAttribute("data-open-modal")));
-        });
-      })(modalOpeners[j]);
-    }
-
-    var modalClosers = document.querySelectorAll("[data-close-modal]");
-    for (var k = 0; k < modalClosers.length; k += 1) {
-      (function (button) {
-        button.addEventListener("click", function () {
-          closeModal(button.closest(".game-modal"), true);
-        });
-      })(modalClosers[k]);
-    }
-
-    var modals = document.querySelectorAll(".game-modal");
-    for (var m = 0; m < modals.length; m += 1) {
-      (function (modal) {
-        modal.addEventListener("click", function (event) {
-          if (event.target === modal) closeModal(modal, true);
-        });
-      })(modals[m]);
-    }
-
-    if (newGameButton) {
-      newGameButton.addEventListener("click", function () {
-        if (newGameButton.classList.contains("is-disabled")) return;
-        playSound("confirm");
-        fadeThen(function () { setNewGameState(true); });
-      });
-    }
-
-    if (exitGameButton) {
-      exitGameButton.addEventListener("click", function () {
-        if (exitGameButton.classList.contains("is-disabled")) return;
-        playSound("close");
-        fadeThen(function () {
-          closeModal(activeModal, false);
-          setNewGameState(false);
-        });
-      });
-    }
-
-    if (themeToggle) {
-      themeToggle.addEventListener("mouseenter", function () {
-        playSound("hover");
-      });
-
-      themeToggle.addEventListener("click", function () {
-        lightTheme = !lightTheme;
-        saveThemePreference();
-        applyTheme();
-        playSound("confirm");
-      });
-    }
-
-    if (soundToggle) {
-      soundToggle.addEventListener("mouseenter", function () {
-        playSound("hover");
-      });
-
-      soundToggle.addEventListener("click", function () {
-        soundOn = !soundOn;
-        saveSoundPreference();
-        updateSoundButton();
-        if (soundOn) playSound("confirm");
-      });
-    }
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && activeModal) closeModal(activeModal, true);
     });
+  }
 
-    applyTheme();
-    updateSoundButton();
-    setNewGameState(false);
+  function renderGalleryWindow(body, category) {
+    var cats = ["ALL", "그림", "커미션", "합작"];
+    var list = category === "ALL" ? SITE_DATA.gallery : SITE_DATA.gallery.filter(function (g) { return g.category === category; });
+    var tabs = cats.map(function (c) {
+      return '<button type="button" class="tab-btn ' + (c === category ? 'is-active' : '') + '" data-cat="' + c + '">' + c + '</button>';
+    }).join("");
+
+    var cards = list.map(function (item) {
+      return (
+        '<div class="gallery-card" data-id="' + item.id + '">' +
+          '<img class="dither-img" src="' + item.image + '" alt="' + item.title + '">' +
+          '<div class="gallery-card__info"><strong>' + item.title + '</strong><span>' + item.date + '</span></div>' +
+        '</div>'
+      );
+    }).join("") || '<p style="color:#666;">등록된 이미지가 없습니다.</p>';
+
+    body.innerHTML = '<div class="gallery-tabs">' + tabs + '</div><div class="gallery-grid">' + cards + '</div>';
+    body.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        playBeep("confirm");
+        renderGalleryWindow(body, btn.getAttribute("data-cat"));
+      };
+    });
+    body.querySelectorAll(".gallery-card").forEach(function (card) {
+      card.onclick = function () {
+        var id = Number(card.getAttribute("data-id"));
+        var item = SITE_DATA.gallery.find(function (g) { return g.id === id; });
+        if (!item) return;
+        playBeep("confirm");
+        var vBody = createWindow({ id: "viewer-" + item.id, title: item.title, width: 520, height: 480 });
+        vBody.innerHTML = '<img class="viewer-img" src="' + item.image + '" alt=""><p style="margin:12px 0 4px; font-weight:bold;">' + item.title + ' <span style="color:#666; font-weight:normal; font-size:12px;">(' + item.date + ')</span></p><p style="margin:0; color:#444; font-size:13px;">' + item.desc + '</p>';
+      };
+    });
+  }
+
+  function renderBoardWindow(body, posts) {
+    if (!posts.length) {
+      body.innerHTML = '<p style="color:#666; text-align:center; margin-top:40px;">게시글이 없습니다.</p>';
+      return;
+    }
+    body.innerHTML = '<div class="board-list">' + posts.map(function (p, i) {
+      return (
+        '<div class="board-row" data-idx="' + i + '">' +
+          '<div class="board-row__text">' +
+            '<div class="board-row__title">' + p.title + '</div>' +
+            '<p class="board-row__summary">' + p.summary + '</p>' +
+            '<div class="board-row__meta">' + p.date + '</div>' +
+          '</div>' +
+          (p.thumb ? '<img class="board-thumb" src="' + p.thumb + '" alt="">' : '') +
+        '</div>'
+      );
+    }).join("") + '</div>';
+
+    body.querySelectorAll(".board-row").forEach(function (row) {
+      row.onclick = function () {
+        var post = posts[Number(row.getAttribute("data-idx"))];
+        playBeep("confirm");
+        var pBody = createWindow({ id: "post-" + post.title, title: post.title, width: 500, height: 420 });
+        pBody.innerHTML = '<h3 style="margin:0 0 6px;">' + post.title + '</h3><div style="font-size:11px; color:#666; margin-bottom:14px; border-bottom:1px solid #000; padding-bottom:8px;">' + post.date + '</div><div style="white-space:pre-wrap; line-height:1.8;"></div>';
+        pBody.lastChild.textContent = post.content;
+      };
+    });
+  }
+
+  function renderConfigWindow(body) {
+    body.innerHTML =
+      '<div class="config-row"><span>효과음 (SOUND)</span><button class="config-btn ' + (state.soundOn ? 'is-on' : '') + '" id="cfg-sound">' + (state.soundOn ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="config-row"><span>CRT 스캔라인</span><button class="config-btn ' + (state.scanlines ? 'is-on' : '') + '" id="cfg-scan">' + (state.scanlines ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="config-row"><span>이미지 잔영(흑백) 필터</span><button class="config-btn ' + (state.dither ? 'is-on' : '') + '" id="cfg-dither">' + (state.dither ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="config-row"><span>글자 크기</span><div><button class="config-btn" id="cfg-fminus">-</button> <span style="padding:0 8px;">' + state.fontSize + 'px</span> <button class="config-btn" id="cfg-fplus">+</button></div></div>';
+
+    body.querySelector("#cfg-sound").onclick = function () {
+      state.soundOn = !state.soundOn;
+      localStorage.setItem("kv_sound", state.soundOn ? "on" : "off");
+      applySettings(); playBeep("confirm"); renderConfigWindow(body);
+    };
+    body.querySelector("#cfg-scan").onclick = function () {
+      state.scanlines = !state.scanlines;
+      localStorage.setItem("kv_scanlines", state.scanlines ? "on" : "off");
+      applySettings(); playBeep("confirm"); renderConfigWindow(body);
+    };
+    body.querySelector("#cfg-dither").onclick = function () {
+      state.dither = !state.dither;
+      localStorage.setItem("kv_dither", state.dither ? "on" : "off");
+      applySettings(); playBeep("confirm"); renderConfigWindow(body);
+    };
+    body.querySelector("#cfg-fminus").onclick = function () {
+      state.fontSize = Math.max(12, state.fontSize - 1);
+      localStorage.setItem("kv_fontsize", state.fontSize);
+      applySettings(); playBeep("confirm"); renderConfigWindow(body);
+    };
+    body.querySelector("#cfg-fplus").onclick = function () {
+      state.fontSize = Math.min(18, state.fontSize + 1);
+      localStorage.setItem("kv_fontsize", state.fontSize);
+      applySettings(); playBeep("confirm"); renderConfigWindow(body);
+    };
+  }
+
+  /* =========================================================
+     이벤트 바인딩 및 시계
+  ========================================================= */
+  document.querySelectorAll(".title-menu__btn").forEach(function (btn) {
+    btn.addEventListener("mouseenter", function () { if (!btn.disabled) playBeep("hover"); });
   });
+
+  document.getElementById("btn-newgame").onclick = function () { enterDesktop(["profile"]); };
+  btnContinue.onclick = function () {
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kv_last_windows") || "[]"); } catch (e) {}
+    enterDesktop(saved.length ? saved : ["profile"]);
+  };
+  document.getElementById("btn-gallery").onclick = function () { enterDesktop(["gallery"]); };
+  document.getElementById("btn-config").onclick = function () { enterDesktop(["config"]); };
+  document.getElementById("btn-exit").onclick = function () {
+    playBeep("close");
+    crtFlash.className = "crt-flash is-active turning-off";
+    setTimeout(function () {
+      titleScreen.innerHTML = '<div style="margin:auto; color:#555; text-align:center;">NO SIGNAL<br><br><button onclick="location.reload()" style="background:#000;color:#fff;border:1px solid #fff;padding:6px 14px;font-family:inherit;cursor:pointer;">POWER ON</button></div>';
+      crtFlash.className = "crt-flash";
+    }, 560);
+  };
+
+  document.getElementById("title-sound-toggle").onclick = function () {
+    state.soundOn = !state.soundOn;
+    localStorage.setItem("kv_sound", state.soundOn ? "on" : "off");
+    applySettings();
+    if (state.soundOn) playBeep("confirm");
+  };
+
+  document.querySelectorAll("[data-open]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      document.getElementById("start-menu").classList.remove("is-open");
+      openWindowByType(el.getAttribute("data-open"));
+    });
+  });
+
+  var startBtn = document.getElementById("start-btn");
+  var startMenu = document.getElementById("start-menu");
+  startBtn.onclick = function (e) {
+    e.stopPropagation();
+    playBeep("confirm");
+    startMenu.classList.toggle("is-open");
+    startBtn.classList.toggle("is-open");
+  };
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#start-menu") && !e.target.closest("#start-btn")) {
+      startMenu.classList.remove("is-open");
+      startBtn.classList.remove("is-open");
+    }
+  });
+  document.getElementById("btn-return-title").onclick = returnToTitle;
+
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    var t = hh + ":" + mm;
+    document.getElementById("taskbar-clock").textContent = t;
+    document.getElementById("widget-clock").textContent = t;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+  applySettings();
 })();
 </script>
 </body>
