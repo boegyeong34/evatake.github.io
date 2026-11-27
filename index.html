@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="ko" class="is-home-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <title>타이틀 :: 부제목</title>
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        if (window.localStorage && window.localStorage.getItem("rpgSkinTheme") === "light") {
+          root.classList.add("theme-light");
+        }
+      } catch (storageError) {}
+    }());
+  </script>
+  <style>
+    :root {
+      --title-color: #ffffff;
+      --menu-color: #f2f2f2;
+      --menu-active-color: #ffffff;
+      --window-border-color: #ffffff;
+      --screen-overlay-opacity: 0.38;
+    }
+    .game-bg--default { background-image: url("./images/bg-default.jpg"); }
+    .game-bg--new { background-image: url("./images/bg-newgame.jpg"); }
+
+    @media (max-width: 767px) {
+      .game-bg--default { background-image: url("./images/bg-default-mobile.jpg"); }
+      .game-bg--new { background-image: url("./images/bg-newgame-mobile.jpg"); }
+    }
+  </style>
+</head>
+
+<body>
+  <div
+    id="skin-settings"
+    hidden
+    data-sound-enabled="true"
+    data-sound-volume="0.45"
+  ></div>
+
+  <section id="game-home" class="game-home" aria-label="게임 타이틀 화면">
+    <div class="game-bg game-bg--default" aria-hidden="true"></div>
+    <div class="game-bg game-bg--new" aria-hidden="true"></div>
+    <div class="game-dim" aria-hidden="true"></div>
+    <div class="game-fade" aria-hidden="true"></div>
+
+    <!-- 타이틀과 부제목 수정 영역 -->
+    <header class="game-title">
+      <h1>타이틀</h1>
+      <p>부제목</p>
+    </header>
+
+    <!-- 메인 메뉴 -->
+    <nav class="game-menu" aria-label="메인 메뉴">
+      <button type="button" class="game-menu__item" id="new-game-button">
+        <span class="game-menu__cursor" aria-hidden="true">▶</span>
+        <span>NEW GAME</span>
+      </button>
+
+      <button type="button" class="game-menu__item is-disabled" disabled aria-disabled="true">
+        <span class="game-menu__cursor" aria-hidden="true">▶</span>
+        <span>CONTINUE</span>
+      </button>
+
+      <button type="button" class="game-menu__item" data-open-modal="gallery-modal">
+        <span class="game-menu__cursor" aria-hidden="true">▶</span>
+        <span>GALLERY</span>
+      </button>
+
+      <button type="button" class="game-menu__item" data-open-modal="config-modal">
+        <span class="game-menu__cursor" aria-hidden="true">▶</span>
+        <span>CONFIG</span>
+      </button>
+
+      <button type="button" class="game-menu__item is-disabled" id="exit-game-button" aria-disabled="true">
+        <span class="game-menu__cursor" aria-hidden="true">▶</span>
+        <span>EXIT GAME</span>
+      </button>
+    </nav>
+
+    <!-- 우측 하단 테마 및 사운드 버튼 -->
+    <div class="game-utility" aria-label="화면 설정">
+      <button type="button" class="utility-button theme-toggle" id="theme-toggle" aria-pressed="false">
+        THEME : DARK
+      </button>
+
+      <button type="button" class="utility-button sound-toggle" id="sound-toggle" aria-pressed="true">
+        SOUND : ON
+      </button>
+    </div>
+
+    <!-- GALLERY 팝업 창 -->
+    <div class="game-modal" id="gallery-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <div class="game-window">
+        <div class="game-window__titlebar">
+          <h2 id="gallery-title">GALLERY</h2>
+          <button type="button" class="game-window__close" data-close-modal aria-label="닫기">×</button>
+        </div>
+
+        <div class="game-window__content game-window__content--gallery">
+          <div class="gallery-grid" id="gallery-grid">
+            <!-- 갤러리 카드 예시 (필요한 만큼 <a class="gallery-card">...</a> 블록을 복사해서 추가하세요) -->
+            <a class="gallery-card" href="#" target="_blank" rel="noopener">
+              <div class="gallery-card__thumbnail">
+                <img src="./images/bg-default.jpg" alt="예시 이미지 1">
+              </div>
+              <div class="gallery-card__body">
+                <strong>예시 항목 1</strong>
+                <span>2026.11.28</span>
+              </div>
+            </a>
+
+            <a class="gallery-card" href="#" target="_blank" rel="noopener">
+              <div class="gallery-card__thumbnail">
+                <img src="./images/bg-newgame.jpg" alt="예시 이미지 2">
+              </div>
+              <div class="gallery-card__body">
+                <strong>예시 항목 2</strong>
+                <span>2026.11.28</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG 팝업 창 -->
+    <div class="game-modal" id="config-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="config-title">
+      <div class="game-window">
+        <div class="game-window__titlebar">
+          <h2 id="config-title">CONFIG</h2>
+          <button type="button" class="game-window__close" data-close-modal aria-label="닫기">×</button>
+        </div>
+
+        <div class="game-window__content game-window__content--config" id="config-content">
+          <article class="config-notice">
+            <h3>공지사항 / 소개</h3>
+            <div class="config-notice__body">
+              <p>여기에 사이트 소개나 공지사항을 자유롭게 작성해 주세요.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- 효과음 연결 -->
+    <audio id="sound-hover" preload="auto" src="./images/sound-hover.wav"></audio>
+    <audio id="sound-confirm" preload="auto" src="./images/sound-confirm.wav"></audio>
+    <audio id="sound-close" preload="auto" src="./images/sound-close.wav"></audio>
+  </section>
+
+  <div class="skin-credit" aria-label="스킨 제작자">Made by 큐</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function onReady(callback) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", callback);
+    } else {
+      callback();
+    }
+  }
+
+  onReady(function () {
+    var home = document.getElementById("game-home");
+    if (!home) return;
+
+    var settings = document.getElementById("skin-settings");
+    var soundEnabledBySkin = true;
+    var soundVolume = 0.45;
+
+    if (settings) {
+      soundEnabledBySkin = settings.getAttribute("data-sound-enabled") !== "false";
+      soundVolume = Number(settings.getAttribute("data-sound-volume") || 0.45);
+    }
+
+    if (!isFinite(soundVolume)) soundVolume = 0.45;
+    soundVolume = Math.max(0, Math.min(1, soundVolume));
+
+    var sounds = {
+      hover: document.getElementById("sound-hover"),
+      confirm: document.getElementById("sound-confirm"),
+      close: document.getElementById("sound-close")
+    };
+
+    var audioContext = null;
+    var soundOn = soundEnabledBySkin;
+    var lightTheme = document.documentElement.classList.contains("theme-light");
+    var activeModal = null;
+    var lastFocusedElement = null;
+
+    var soundToggle = document.getElementById("sound-toggle");
+    var themeToggle = document.getElementById("theme-toggle");
+    var newGameButton = document.getElementById("new-game-button");
+    var exitGameButton = document.getElementById("exit-game-button");
+    var menuItems = document.querySelectorAll(".game-menu__item");
+
+    try {
+      if (window.localStorage && window.localStorage.getItem("rpgSkinSound") === "off") {
+        soundOn = false;
+      }
+    } catch (storageError) {}
+
+    Object.keys(sounds).forEach(function (key) {
+      if (!sounds[key]) return;
+      sounds[key].volume = soundVolume;
+      try { sounds[key].load(); } catch (loadError) {}
+    });
+
+    function getAudioContext() {
+      if (audioContext) return audioContext;
+      var Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return null;
+      try {
+        audioContext = new Context();
+      } catch (error) {
+        audioContext = null;
+      }
+      return audioContext;
+    }
+
+    function unlockAudio() {
+      var context = getAudioContext();
+      if (context && context.state === "suspended") {
+        context.resume().catch(function () {});
+      }
+    }
+
+    function synthSound(name) {
+      if (!soundOn) return;
+      var context = getAudioContext();
+      if (!context) return;
+
+      if (context.state === "suspended") {
+        context.resume().then(function () { synthSound(name); }).catch(function () {});
+        return;
+      }
+
+      var frequencies = {
+        hover: [720, 980],
+        confirm: [440, 660, 880],
+        close: [520, 340]
+      };
+      var duration = name === "hover" ? 0.055 : 0.11;
+      var list = frequencies[name] || [550];
+      var now = context.currentTime;
+
+      list.forEach(function (frequency, index) {
+        var oscillator = context.createOscillator();
+        var gain = context.createGain();
+
+        oscillator.type = name === "close" ? "triangle" : "sine";
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(
+          Math.max(0.006, soundVolume * (name === "hover" ? 0.045 : 0.07) / list.length),
+          now + 0.008
+        );
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now + index * 0.006);
+        oscillator.stop(now + duration + index * 0.006);
+      });
+    }
+
+    function playSound(name) {
+      if (!soundOn) return;
+      unlockAudio();
+
+      var audio = sounds[name];
+      var usedCustom = false;
+
+      if (audio && audio.getAttribute("src")) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          var result = audio.play();
+          usedCustom = true;
+
+          if (result && typeof result.catch === "function") {
+            result.catch(function () { synthSound(name); });
+          }
+        } catch (error) {
+          usedCustom = false;
+        }
+      }
+
+      if (!usedCustom) synthSound(name);
+    }
+
+    document.addEventListener("pointerdown", unlockAudio, { once: true });
+
+    function saveThemePreference() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem("rpgSkinTheme", lightTheme ? "light" : "dark");
+        }
+      } catch (storageError) {}
+    }
+
+    function updateThemeButton() {
+      if (!themeToggle) return;
+      themeToggle.textContent = "THEME : " + (lightTheme ? "LIGHT" : "DARK");
+      themeToggle.setAttribute("aria-pressed", lightTheme ? "true" : "false");
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("theme-light", lightTheme);
+      updateThemeButton();
+
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute("content", lightTheme ? "#f3f0eb" : "#090909");
+      }
+    }
+
+    function saveSoundPreference() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem("rpgSkinSound", soundOn ? "on" : "off");
+        }
+      } catch (storageError) {}
+    }
+
+    function updateSoundButton() {
+      if (!soundToggle) return;
+      soundToggle.textContent = "SOUND : " + (soundOn ? "ON" : "OFF");
+      soundToggle.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    }
+
+    function setDisabled(button, disabled) {
+      if (!button) return;
+      button.classList.toggle("is-disabled", disabled);
+      button.setAttribute("aria-disabled", disabled ? "true" : "false");
+    }
+
+    function fadeThen(callback) {
+      home.classList.add("is-fading");
+      window.setTimeout(function () {
+        callback();
+        window.setTimeout(function () {
+          home.classList.remove("is-fading");
+        }, 100);
+      }, 300);
+    }
+
+    function setNewGameState(active) {
+      home.classList.toggle("is-new-game", active);
+      setDisabled(newGameButton, active);
+      setDisabled(exitGameButton, !active);
+    }
+
+    function openModal(modal) {
+      if (!modal) return;
+      playSound("confirm");
+      lastFocusedElement = document.activeElement;
+      activeModal = modal;
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      var closeButton = modal.querySelector("[data-close-modal]");
+      if (closeButton) closeButton.focus();
+    }
+
+    function closeModal(modal, withSound) {
+      if (!modal) modal = activeModal;
+      if (!modal) return;
+      if (withSound !== false) playSound("close");
+
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      activeModal = null;
+
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    for (var i = 0; i < menuItems.length; i += 1) {
+      (function (button) {
+        button.addEventListener("mouseenter", function () {
+          if (!button.classList.contains("is-disabled")) playSound("hover");
+        });
+      })(menuItems[i]);
+    }
+
+    var modalOpeners = document.querySelectorAll("[data-open-modal]");
+    for (var j = 0; j < modalOpeners.length; j += 1) {
+      (function (button) {
+        button.addEventListener("click", function () {
+          if (button.classList.contains("is-disabled")) return;
+          openModal(document.getElementById(button.getAttribute("data-open-modal")));
+        });
+      })(modalOpeners[j]);
+    }
+
+    var modalClosers = document.querySelectorAll("[data-close-modal]");
+    for (var k = 0; k < modalClosers.length; k += 1) {
+      (function (button) {
+        button.addEventListener("click", function () {
+          closeModal(button.closest(".game-modal"), true);
+        });
+      })(modalClosers[k]);
+    }
+
+    var modals = document.querySelectorAll(".game-modal");
+    for (var m = 0; m < modals.length; m += 1) {
+      (function (modal) {
+        modal.addEventListener("click", function (event) {
+          if (event.target === modal) closeModal(modal, true);
+        });
+      })(modals[m]);
+    }
+
+    if (newGameButton) {
+      newGameButton.addEventListener("click", function () {
+        if (newGameButton.classList.contains("is-disabled")) return;
+        playSound("confirm");
+        fadeThen(function () { setNewGameState(true); });
+      });
+    }
+
+    if (exitGameButton) {
+      exitGameButton.addEventListener("click", function () {
+        if (exitGameButton.classList.contains("is-disabled")) return;
+        playSound("close");
+        fadeThen(function () {
+          closeModal(activeModal, false);
+          setNewGameState(false);
+        });
+      });
+    }
+
+    if (themeToggle) {
+      themeToggle.addEventListener("mouseenter", function () {
+        playSound("hover");
+      });
+
+      themeToggle.addEventListener("click", function () {
+        lightTheme = !lightTheme;
+        saveThemePreference();
+        applyTheme();
+        playSound("confirm");
+      });
+    }
+
+    if (soundToggle) {
+      soundToggle.addEventListener("mouseenter", function () {
+        playSound("hover");
+      });
+
+      soundToggle.addEventListener("click", function () {
+        soundOn = !soundOn;
+        saveSoundPreference();
+        updateSoundButton();
+        if (soundOn) playSound("confirm");
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && activeModal) closeModal(activeModal, true);
+    });
+
+    applyTheme();
+    updateSoundButton();
+    setNewGameState(false);
+  });
+})();
+</script>
+</body>
+</html>
